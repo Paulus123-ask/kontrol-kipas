@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SIGAP - IoT Earthquake & Control</title>
+
+  <!-- PWA Settings -->
+  <meta name="theme-color" content="#1f1f1f">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="SIGAP IoT">
+  
+  <!-- Manifest Dynamic / Embedded -->
+  <link rel="manifest" id="manifest-placeholder">
+
+  <!-- Load Paho MQTT JavaScript Library -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/paho-mqtt/1.0.1/mqttws31.min.js" type="text/javascript"></script>
+
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: #121212; color: #ffffff; text-align: center; padding: 20px; }
+    h1 { margin-bottom: 20px; font-size: 24px; color: #4caf50; }
+    
+    .card { background: #1e1e1e; padding: 20px; margin: 15px auto; max-width: 400px; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.5); }
+    .card h2 { font-size: 18px; margin-bottom: 12px; border-bottom: 1px solid #333; padding-bottom: 8px; color: #bbb; }
+    
+    #status-gempa { font-size: 16px; font-weight: bold; color: #ff9800; min-height: 40px; display: flex; align-items: center; justify-content: center; }
+    
+    .btn-group { display: flex; justify-content: center; gap: 10px; margin-bottom: 15px; }
+    button { padding: 12px 20px; font-size: 14px; border: none; border-radius: 6px; cursor: pointer; font-weight: bold; transition: 0.2s; flex: 1; }
+    .btn-on { background-color: #2e7d32; color: white; }
+    .btn-on:active { background-color: #1b5e20; }
+    .btn-off { background-color: #c62828; color: white; }
+    .btn-off:active { background-color: #b71c1c; }
+    
+    #install-btn { display: none; background-color: #0288d1; color: white; width: 100%; max-width: 400px; margin: 0 auto 15px auto; padding: 14px; font-size: 16px; border-radius: 8px; }
+    
+    .status-bar { font-size: 12px; color: #888; margin-top: 10px; }
+  </style>
+</head>
+<body>
+
+  <h1>SIGAP IoT Dashboard</h1>
+
+  <!-- Tombol Download / Install PWA -->
+  <button id="install-btn">📲 Install Aplikasi SIGAP</button>
+
+  <!-- Card Status Gempa -->
+  <div class="card">
+    <h2>Status MPU-6050</h2>
+    <p id="status-gempa">Menghubungkan ke Broker...</p>
+    <div class="status-bar" id="broker-status">MQTT: Terputus</div>
+  </div>
+
+  <!-- Card Kontrol Aktuator -->
+  <div class="card">
+    <h2>Kontrol Manual</h2>
+    
+    <p style="margin-bottom: 6px;">RELAY (GPIO 4)</p>
+    <div class="btn-group">
+      <button class="btn-on" onclick="sendMQTT('sigap/relay/set', 'ON')">ON</button>
+      <button class="btn-off" onclick="sendMQTT('sigap/relay/set', 'OFF')">OFF</button>
+    </div>
+
+    <p style="margin-bottom: 6px;">BUZZER (GPIO 10)</p>
+    <div class="btn-group">
+      <button class="btn-on" onclick="sendMQTT('sigap/buzzer/set', 'ON')">ON</button>
+      <button class="btn-off" onclick="sendMQTT('sigap/buzzer/set', 'OFF')">OFF</button>
+    </div>
+
+    <p style="margin-bottom: 6px;">LED (GPIO 5)</p>
+    <div class="btn-group">
+      <button class="btn-on" onclick="sendMQTT('sigap/led/set', 'ON')">ON</button>
+      <button class="btn-off" onclick="sendMQTT('sigap/led/set', 'OFF')">OFF</button>
+    </div>
+  </div>
+
+  <script>
+    // ================= 1. SCRIPT MQTT (WebSocket SSL Port 8884) =================
+    const broker = "broker.hivemq.com";
+    const port = 8884; // Port WebSocket SSL/TLS aman untuk GitHub Pages
+    const clientID = "web_sigap_" + Math.random().toString(16).substr(2, 8);
+
+    const client = new Paho.MQTT.Client(broker, port, clientID);
+
+    client.onConnectionLost = onConnectionLost;
+    client.onMessageArrived = onMessageArrived;
+
+    // Koneksi menggunakan SSL
+    client.connect({ 
+      onSuccess: onConnect, 
+      onFailure: onFail,
+      useSSL: true 
+    });
+
+    function onConnect() {
+      console.log("Terhubung ke MQTT Broker!");
+      document.getElementById("broker-status").innerText = "MQTT: Terhubung (Port 8884)";
+      document.getElementById("broker-status").style.color = "#4caf50";
+      document.getElementById("status-gempa").innerText = "Menunggu data dari ESP32...";
+      
+      // Subscribe ke topik gempa
+      client.subscribe("sigap/gempa/status");
+    }
+
+    function onFail(e) {
+      console.log("Gagal Terhubung:", e);
+      document.getElementById("broker-status").innerText = "MQTT: Gagal Terhubung";
+      document.getElementById("broker-status").style.color = "#f44336";
+    }
+
+    function onConnectionLost(responseObject) {
+      if (responseObject.errorCode !== 0) {
+        document.getElementById("broker-status").innerText = "MQTT: Terputus";
+        document.getElementById("broker-status").style.color = "#f44336";
+      }
+    }
+
+    function onMessageArrived(message) {
+      document.getElementById("status-gempa").innerText = message.payloadString;
+    }
+
+    function sendMQTT(topic, payload) {
+      if (client.isConnected()) {
+        const message = new Paho.MQTT.Message(payload);
+        message.destinationName = topic;
+        client.send(message);
+      } else {
+        alert("MQTT belum terhubung ke broker!");
+      }
+    }
+
+    // ================= 2. SCRIPT PWA (PROGRESSIVE WEB APP) =================
+    
+    // Inject Manifest JSON secara otomatis via Data URI
+    const manifestData = {
+      "name": "SIGAP IoT Earthquake",
+      "short_name": "SIGAP",
+      "start_url": ".",
+      "display": "standalone",
+      "background_color": "#121212",
+      "theme_color": "#1f1f1f",
+      "icons": [
+        {
+          "src": "https://cdn-icons-png.flaticon.com/512/564/564619.png",
+          "sizes": "512x512",
+          "type": "image/png"
+        }
+      ]
+    };
+    const stringManifest = JSON.stringify(manifestData);
+    const blob = new Blob([stringManifest], {type: 'application/json'});
+    const manifestURL = URL.createObjectURL(blob);
+    document.getElementById('manifest-placeholder').setAttribute('href', manifestURL);
+
+    // Registrasi Service Worker bawaan
+    if ('serviceWorker' in navigator) {
+      const swCode = `
+        self.addEventListener('install', (e) => self.skipWaiting());
+        self.addEventListener('activate', (e) => self.clients.claim());
+        self.addEventListener('fetch', (e) => e.respondWith(fetch(e.request)));
+      `;
+      const blobSW = new Blob([swCode], { type: 'text/javascript' });
+      const swURL = URL.createObjectURL(blobSW);
+      
+      navigator.serviceWorker.register(swURL).then(() => {
+        console.log("Service Worker PWA Terdaftar!");
+      }).catch(err => console.log("SW Error:", err));
+    }
+
+    // Tombol Install App
+    let deferredPrompt;
+    const installBtn = document.getElementById('install-btn');
+
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredPrompt = e;
+      installBtn.style.display = 'block'; // Tampilkan tombol jika browser mendukung install
+    });
+
+    installBtn.addEventListener('click', () => {
+      installBtn.style.display = 'none';
+      if (deferredPrompt) {
+        deferredPrompt.prompt();
+        deferredPrompt.userChoice.then((choiceResult) => {
+          if (choiceResult.outcome === 'accepted') {
+            console.log('Pengguna menginstal PWA');
+          }
+          deferredPrompt = null;
+        });
+      }
+    });
+  </script>
+</body>
+</html>
