@@ -5,9 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>SIGAP - IoT Earthquake Dashboard</title>
 
-  <!-- Favicon Browser & Apple Touch Icon -->
-  <link rel="icon" type="image/png" href="icon.png">
-  <link rel="apple-touch-icon" href="icon.png">
+  <!-- Favicon & Apple Touch Icon Khusus SVG -->
+  <link rel="icon" type="image/svg+xml" href="icon.svg">
+  <link rel="apple-touch-icon" href="icon.svg">
 
   <!-- PWA Settings -->
   <meta name="theme-color" content="#121212">
@@ -15,142 +15,37 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="SIGAP IoT">
   
-  <!-- Manifest Placeholder (Dibuat otomatis lewat JavaScript) -->
   <link rel="manifest" id="manifest-placeholder">
-
-  <!-- Paho MQTT JavaScript Library -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/paho-mqtt/1.0.1/mqttws31.min.js" type="text/javascript"></script>
 
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
-    body { 
-      font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; 
-      background: #121212; 
-      color: #ffffff; 
-      text-align: center; 
-      padding: 16px; 
-    }
+    body { font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; background: #121212; color: #ffffff; text-align: center; padding: 16px; }
     
-    .header {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 10px;
-      margin-bottom: 15px;
-    }
-    .header img {
-      width: 32px;
-      height: 32px;
-      border-radius: 6px;
-    }
-    .header h1 { 
-      font-size: 20px; 
-      color: #4caf50; 
-    }
+    .header { display: flex; align-items: center; justify-content: center; gap: 10px; margin-bottom: 15px; }
+    .header img { width: 36px; height: 36px; }
+    .header h1 { font-size: 20px; color: #4caf50; }
     
-    .card { 
-      background: #1e1e1e; 
-      padding: 18px; 
-      margin: 0 auto 15px auto; 
-      max-width: 400px; 
-      border-radius: 14px; 
-      box-shadow: 0 4px 20px rgba(0,0,0,0.6); 
-    }
-    .card h2 { 
-      font-size: 14px; 
-      text-transform: uppercase; 
-      letter-spacing: 1px; 
-      color: #888; 
-      margin-bottom: 12px; 
-      border-bottom: 1px solid #2c2c2c; 
-      padding-bottom: 6px; 
-    }
+    .card { background: #1e1e1e; padding: 18px; margin: 0 auto 15px auto; max-width: 400px; border-radius: 14px; box-shadow: 0 4px 20px rgba(0,0,0,0.6); }
+    .card h2 { font-size: 14px; text-transform: uppercase; letter-spacing: 1px; color: #888; margin-bottom: 12px; border-bottom: 1px solid #2c2c2c; padding-bottom: 6px; }
 
-    /* TAMPILAN STATUS BERTINGKAT */
-    .status-badge { 
-      display: inline-block; 
-      padding: 10px 16px; 
-      border-radius: 20px; 
-      font-weight: bold; 
-      font-size: 15px; 
-      margin-bottom: 15px; 
-      background: #2e7d32; 
-      color: #fff; 
-      width: 100%; 
-      transition: background 0.3s;
-    }
-    .status-badge.danger { 
-      background: #d32f2f; 
-      animation: pulse 1s infinite alternate; 
-    }
+    .status-badge { display: inline-block; padding: 10px 16px; border-radius: 20px; font-weight: bold; font-size: 15px; margin-bottom: 15px; background: #2e7d32; color: #fff; width: 100%; transition: background 0.3s; }
+    .status-badge.danger { background: #d32f2f; animation: pulse 1s infinite alternate; }
 
-    .metrics-grid { 
-      display: grid; 
-      grid-template-columns: repeat(3, 1fr); 
-      gap: 10px; 
-      margin-top: 5px; 
-    }
-    .metric-box { 
-      background: #2a2a2a; 
-      padding: 12px 5px; 
-      border-radius: 10px; 
-      border: 1px solid #333; 
-    }
-    .metric-title { 
-      font-size: 11px; 
-      color: #aaa; 
-      margin-bottom: 5px; 
-      text-transform: uppercase; 
-    }
-    .metric-value { 
-      font-size: 16px; 
-      font-weight: bold; 
-      color: #ffca28; 
-    }
+    .metrics-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 5px; }
+    .metric-box { background: #2a2a2a; padding: 12px 5px; border-radius: 10px; border: 1px solid #333; }
+    .metric-title { font-size: 11px; color: #aaa; margin-bottom: 5px; text-transform: uppercase; }
+    .metric-value { font-size: 16px; font-weight: bold; color: #ffca28; }
 
-    /* KONTROL BUTTONS */
-    .btn-label { 
-      font-size: 12px; 
-      color: #bbb; 
-      text-align: left; 
-      margin: 10px 0 4px 2px; 
-      font-weight: 600; 
-    }
-    .btn-group { 
-      display: flex; 
-      gap: 10px; 
-    }
-    button { 
-      padding: 10px 15px; 
-      font-size: 14px; 
-      border: none; 
-      border-radius: 8px; 
-      cursor: pointer; 
-      font-weight: bold; 
-      flex: 1; 
-      transition: 0.2s; 
-    }
+    .btn-label { font-size: 12px; color: #bbb; text-align: left; margin: 10px 0 4px 2px; font-weight: 600; }
+    .btn-group { display: flex; gap: 10px; }
+    button { padding: 10px 15px; font-size: 14px; border: none; border-radius: 8px; cursor: pointer; font-weight: bold; flex: 1; transition: 0.2s; }
     .btn-on { background-color: #2e7d32; color: white; }
     .btn-off { background-color: #c62828; color: white; }
     .btn-on:active, .btn-off:active { opacity: 0.7; }
     
-    #install-btn { 
-      display: none; 
-      background: linear-gradient(45deg, #0288d1, #005b9f); 
-      color: white; 
-      width: 100%; 
-      max-width: 400px; 
-      margin: 0 auto 15px auto; 
-      padding: 12px; 
-      font-size: 15px; 
-      border-radius: 10px; 
-      box-shadow: 0 4px 10px rgba(0,0,0,0.3);
-    }
-    .status-bar { 
-      font-size: 11px; 
-      color: #666; 
-      margin-top: 12px; 
-    }
+    #install-btn { display: none; background: linear-gradient(45deg, #0288d1, #005b9f); color: white; width: 100%; max-width: 400px; margin: 0 auto 15px auto; padding: 12px; font-size: 15px; border-radius: 10px; box-shadow: 0 4px 10px rgba(0,0,0,0.3); }
+    .status-bar { font-size: 11px; color: #666; margin-top: 12px; }
 
     @keyframes pulse {
       from { opacity: 1; }
@@ -160,23 +55,18 @@
 </head>
 <body>
 
-  <!-- Header + Logo -->
+  <!-- Header + Logo SVG -->
   <div class="header">
-    <img src="icon.png" alt="Logo" onerror="this.style.display='none'">
+    <img src="icon.svg" alt="Logo" onerror="console.log('Gambar icon.svg tidak ditemukan')">
     <h1>SIGAP IoT Dashboard</h1>
   </div>
 
-  <!-- Tombol Install PWA -->
   <button id="install-btn">📲 Install Aplikasi SIGAP</button>
 
-  <!-- CARD MONITORING GEMPA BERTINGKAT -->
   <div class="card">
     <h2>Status MPU-6050</h2>
-    
-    <!-- Tingkat 1: Badge Status -->
     <div id="status-badge" class="status-badge">Menghubungkan...</div>
 
-    <!-- Tingkat 2: Grid 3 Kolom Data (PGA, MMI, SR) -->
     <div class="metrics-grid">
       <div class="metric-box">
         <div class="metric-title">PGA</div>
@@ -195,7 +85,6 @@
     <div class="status-bar" id="broker-status">MQTT: Terputus</div>
   </div>
 
-  <!-- CARD KONTROL MANUAL AKTUATOR -->
   <div class="card">
     <h2>Kontrol Manual</h2>
     
@@ -219,7 +108,7 @@
   </div>
 
   <script>
-    // ================= 1. KONEKSI MQTT (WebSocket Port 8884 SSL) =================
+    // MQTT CONFIG
     const broker = "broker.hivemq.com";
     const port = 8884; 
     const clientID = "web_sigap_" + Math.random().toString(16).substr(2, 8);
@@ -254,7 +143,6 @@
       }
     }
 
-    // MEMECAH STRING PESAN UNTUK MEMPERBARUI TAMPILAN BERTINGKAT
     function onMessageArrived(message) {
       const payload = message.payloadString;
       const badge = document.getElementById("status-badge");
@@ -263,15 +151,12 @@
         badge.innerText = "⚠️ BAHAYA GEMPA!";
         badge.classList.add("danger");
 
-        // Parse nilai PGA
         const pgaMatch = payload.match(/PGA:\s*([\d.]+)/);
         if (pgaMatch) document.getElementById("val-pga").innerHTML = pgaMatch[1] + " <span style='font-size:10px;font-weight:normal;'>m/s²</span>";
 
-        // Parse nilai MMI
         const mmiMatch = payload.match(/MMI:\s*([^|]+)/);
         if (mmiMatch) document.getElementById("val-mmi").innerText = mmiMatch[1].trim();
 
-        // Parse nilai SR
         const srMatch = payload.match(/Est:\s*([\d.]+)/);
         if (srMatch) document.getElementById("val-sr").innerHTML = srMatch[1] + " <span style='font-size:10px;font-weight:normal;'>SR</span>";
 
@@ -294,7 +179,7 @@
       }
     }
 
-    // ================= 2. KONFIGURASI PWA & LOGO =================
+    // PWA CONFIG UNTUK SVG
     const manifestData = {
       "name": "SIGAP IoT Earthquake",
       "short_name": "SIGAP",
@@ -304,23 +189,16 @@
       "theme_color": "#121212",
       "icons": [
         {
-          "src": "icon.png",
-          "sizes": "192x192",
-          "type": "image/png"
-        },
-        {
-          "src": "icon.png",
-          "sizes": "512x512",
-          "type": "image/png"
+          "src": "icon.svg",
+          "sizes": "any",
+          "type": "image/svg+xml"
         }
       ]
     };
     
-    // Inject Manifest JSON via Data Blob
     const blob = new Blob([JSON.stringify(manifestData)], {type: 'application/json'});
     document.getElementById('manifest-placeholder').setAttribute('href', URL.createObjectURL(blob));
 
-    // Service Worker PWA
     if ('serviceWorker' in navigator) {
       const swCode = `
         self.addEventListener('install', (e) => self.skipWaiting());
@@ -331,7 +209,6 @@
       navigator.serviceWorker.register(URL.createObjectURL(blobSW));
     }
 
-    // Tombol Handler Install PWA
     let deferredPrompt;
     const installBtn = document.getElementById('install-btn');
     
