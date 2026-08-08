@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="100%" height="100%">
+  <defs>
+    <!-- Background Gradient -->
+    <linearGradient id="bgGlow" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#1f2937" />
+      <stop offset="100%" stop-color="#111827" />
+    </linearGradient>
+
+    <!-- Signal Wave Gradient -->
+    <linearGradient id="waveGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#ef4444" />
+      <stop offset="50%" stop-color="#f59e0b" />
+      <stop offset="100%" stop-color="#10b981" />
+    </linearGradient>
+
+    <!-- Inner Shield/House Gradient -->
+    <linearGradient id="shieldGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#2563eb" />
+      <stop offset="100%" stop-color="#1d4ed8" />
+    </linearGradient>
+  </defs>
+
+  <!-- Base Rounded Rectangle Container -->
+  <rect width="512" height="512" rx="112" fill="url(#bgGlow)"/>
+
+  <!-- Seismic Pulse Outer Rings -->
+  <circle cx="256" cy="270" r="190" fill="none" stroke="url(#waveGrad)" stroke-width="12" opacity="0.25" stroke-dasharray="16 12" />
+  <circle cx="256" cy="270" r="145" fill="none" stroke="url(#waveGrad)" stroke-width="16" opacity="0.5" />
+
+  <!-- Shield / House Icon Protection -->
+  <path d="M256 120 L370 180 V280 C370 350 256 410 256 410 C256 410 142 350 142 280 V180 Z" 
+        fill="url(#shieldGrad)" 
+        stroke="#ffffff" 
+        stroke-width="8" 
+        stroke-linejoin="round"/>
+
+  <!-- Earthquake Waveform Signal inside Shield -->
+  <path d="M180 270 H215 L230 230 L248 315 L268 200 L285 290 L298 255 L310 270 H332" 
+        fill="none" 
+        stroke="#ffffff" 
+        stroke-width="14" 
+        stroke-linecap="round" 
+        stroke-linejoin="round"/>
+
+  <!-- IoT Node Dot Indicator -->
+  <circle cx="256" cy="100" r="18" fill="#ef4444" stroke="#ffffff" stroke-width="6"/>
+</svg>
