@@ -24,7 +24,8 @@ $('f').addEventListener('submit',async e=>{
     const r=await fetch(API+'/api/login',{method:'POST',headers:{'Content-Type':'application/json'},
       body:JSON.stringify({user,pass})});
     if(r.ok){const d=await r.json();return done(user,d.role||'viewer',d.token);}
-    throw new Error('denied');
+    if(r.status===401)throw new Error('denied');
+    throw new Error('noserver'); // 404/405 dll: bukan ESP32 (mis. GitHub Pages)
   }catch(err){
     if(err.message!=='denied'){ // server tidak terjangkau -> mode demo
       $('hint').textContent='ESP32 tidak terdeteksi: mode demo. Coba admin / admin123 atau viewer / viewer123.';
